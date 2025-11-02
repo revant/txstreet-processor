@@ -14,12 +14,12 @@ import { startServer as startHealthcheckServer } from '../lib/healthcheck';
 
 const chainToInit: string = config.mustEnabledChain();
 
-// A function used to wrap the initialization instructions of this script in an async/await context. 
+// A function used to wrap the initialization instructions of this script in an async/await context.
 const initialize = async () => {
     try {
         console.log("INITIALIZE HAS BEEN CALLED, IS THIS INTENDED?")
-        // Create a collection for transactions that lasts one day. 
-        const { ETHTransactionsSchema } = require('../data/schemas');
+        // Create a collection for transactions that lasts one day.
+        const { ETHTransactionsSchema, PLSTransactionsSchema, PLSBlocksSchema } = require('../data/schemas');
         // Transactions collection
         let transactions: DropoutContainer<any> | null = null;
         // Blocks collection
@@ -35,6 +35,10 @@ const initialize = async () => {
                 transactions = new DropoutContainer<ProjectedEthereumTransaction>(`transactions-${chainToInit}.bin`, ETHTransactionsSchema, 'hash', ((1000 * 60) * 60) * 1, 'insertedAt', true);
                 blocks = new DropoutContainer<ProjectedEthereumBlock>(`blocks-${chainToInit}.bin`, ETHBlocksSchema, 'hash', ((1000 * 60) * 60) * 2, 'timestamp', false, 250);
                 break;
+            case 'PLS':
+                transactions = new DropoutContainer<ProjectedEthereumTransaction>(`transactions-${chainToInit}.bin`, PLSTransactionsSchema, 'hash', ((1000 * 60) * 60) * 1, 'insertedAt', true);
+                blocks = new DropoutContainer<ProjectedEthereumBlock>(`blocks-${chainToInit}.bin`, PLSBlocksSchema, 'hash', ((1000 * 60) * 60) * 2, 'timestamp', false, 250);
+                break;
             case 'XMR':
                 transactions = new DropoutContainer<ProjectedXMRTransaction>(`transactions-${chainToInit}.bin`, XMRTransactionsSchema, 'hash', ((1000 * 60) * 60) * 1, 'insertedAt', true);
                 // Create a collection for blocks that lasts one day.
@@ -49,7 +53,7 @@ const initialize = async () => {
                 break;
         }
 
-        if (chainToInit === 'ARBI') {
+        if (chainToInit === 'ARBI' || chainToInit === 'PLS') {
             const obtainTask: ObtainRollupBlocksFromDatabase = new ObtainRollupBlocksFromDatabase(chainToInit, blocks, transactions).start(true) as ObtainRollupBlocksFromDatabase;
             obtainTask.waitForFirstCompletion().then(x => {
                 blocks.setReady(true);
@@ -57,13 +61,13 @@ const initialize = async () => {
             });
         }
         else {
-            // Create an overlap protected task for obtaining transactions. 
+            // Create an overlap protected task for obtaining transactions.
             const obtainTransactionsTask: ObtainTransactionsFromDatabase = new ObtainTransactionsFromDatabase(chainToInit, transactions).start(true) as ObtainTransactionsFromDatabase;
             obtainTransactionsTask.waitForFirstCompletion().then(x => {
                 transactions.setReady(true);
             });
 
-            // Create an overlap protected task for obtaining blocks. 
+            // Create an overlap protected task for obtaining blocks.
             const obtainBlocksTask: ObtainBlocksFromDatabase = new ObtainBlocksFromDatabase(chainToInit, blocks).start(true) as ObtainBlocksFromDatabase;
             obtainBlocksTask.waitForFirstCompletion().then(x => {
                 blocks.setReady(true);

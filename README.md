@@ -1,6 +1,6 @@
 # TxStreet Backend
 
-Backend monorepo for TxStreet. 
+Backend monorepo for TxStreet.
 
 ## Requirements
 
@@ -22,6 +22,7 @@ These instructions are meant for DigitalOcean, but you can use the same steps wi
 - [Set up a Bitcoin Cash Node for TxStreet](docs/setup/BCH-node.md)
 - [Set up a Litecoin Node for TxStreet](docs/setup/LTC-node.md)
 - [Set up a Monero Node for TxStreet](docs/setup/XMR-node.md)
+- [Set up a PulseChain Node for TxStreet](docs/setup/PLS-node.md)
 - Setup an Arbitrum Endpoint for TxStreet (Coming soon)(Requires Ethereum Node)
 
 2. Set up the databases.
@@ -37,5 +38,3 @@ These instructions are meant for DigitalOcean, but you can use the same steps wi
 
 - [Kubernetes Cluster and Load Balancer](docs/setup/Kubernetes.md)
 - Cloudflare and Domains (Coming Soon)
-
-

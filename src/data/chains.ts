@@ -36,5 +36,12 @@ export const chainConfig: any = {
         deleteBlocksOlderThanSeconds: 3600,
         deleteBlocksAmount: 200,
         txsCollection: false
+    },
+    PLS: {
+        wikiname: 'pulsechain',
+        rollup: true,
+        storeBlockFile: false,
+        deleteBlocksOlderThanSeconds: 3600,
+        txsCollection: false
     }
 }

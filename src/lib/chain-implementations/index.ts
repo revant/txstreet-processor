@@ -25,12 +25,15 @@ export const enabledHooks: any = {
     "EatBCH",
     "Memo",
     "SLP"
+  ],
+  PLS: [
+    "DefaultHousing"
   ]
 };
 
 export const initHooks = async (chain: string) => {
   const hooks = enabledHooks[chain] || [];
-  
+
   console.log(`${chain}: Initializing ${hooks.length} hooks`);
 
   for (const className of hooks) {

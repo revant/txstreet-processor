@@ -3,7 +3,7 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
-// Misc imports 
+// Misc imports
 import processTransaction from '../methods/node-subscriber/process-transaction';
 import processBlock from '../methods/node-subscriber/process-block';
 import mongodb from '../databases/mongodb';
@@ -186,6 +186,27 @@ const init = async () => {
 
         console.log("Setup all event processors for chain.");
 
+    }
+
+    if (chainsToSubscribe.includes('PLS')) {
+        const wrapperClass = await import("../lib/node-wrappers/PLS");
+        let plsWrapper = new wrapperClass.default(process.env.PLS_NODE as string);
+
+        Hooks.initHooks('PLS');
+
+        console.log("Imported chain implementations for PLS");
+
+        plsWrapper.on('mempool-tx', (transaction: any) => {
+            processTransaction(plsWrapper, { ...transaction, processed: true });
+        });
+
+        plsWrapper.on('confirmed-block', (blockHash: string) => {
+            console.log(`Got block from event: ${blockHash}`);
+            processBlock(plsWrapper, blockHash);
+        });
+
+        getLatestBlockLoop(plsWrapper);
+        plsWrapper.initEventSystem();
     }
 
     if (chainsToSubscribe.includes('XMR')) {
